@@ -2,6 +2,16 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../../models/User');
 
+const JWT_SECRET = process.env.JWT_SECRET || 'CLIENT_SECRET_KEY';
+// Cross-site cookies (Vercel frontend -> Render backend) require SameSite=None + Secure.
+const isProd = process.env.NODE_ENV === 'production' || (process.env.CLIENT_URL || '').startsWith('https://');
+const cookieOptions = {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax',
+    path: '/',
+};
+
 const registerUser = async (req, res) => {
     const {username, email, password} = req.body;
     try{
@@ -57,9 +67,9 @@ const loginUser = async (req, res) => {
             role : checkUser.role ,
             email : checkUser.email,
             userName : checkUser.username
-        }, 'CLIENT_SECRET_KEY', {expiresIn: '60m'});
+        }, JWT_SECRET, {expiresIn: '60m'});
 
-        res.cookie('token', token, {httpOnly : true, secure : false}).json({
+        res.cookie('token', token, cookieOptions).json({
             success : true,
             message : 'Logged in successfully',
             user : {
@@ -84,10 +94,7 @@ const loginUser = async (req, res) => {
 }
 
 const logoutUser = async function(req, res){
-    res.clearCookie('token' , {
-        httpOnly: true,
-        secure: false,// i complete
-    } ).json({
+    res.clearCookie('token', cookieOptions).json({
         success : true,
         message : "Logged out successfully!"
     })
@@ -101,7 +108,7 @@ const authMiddleware = async function(req, res, next){
     })
 
     try{
-        const decoded = jwt.verify(token, 'CLIENT_SECRET_KEY');
+        const decoded = jwt.verify(token, JWT_SECRET);
         req.user = decoded;
         next();
     }catch(error){

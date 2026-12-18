@@ -53,4 +53,29 @@ A dedicated management suite for store owners to control the entire ecosystem.
 
 1. **Clone the Repository:**
    ```bash
-   git clone [https://github.com/your-username/your-repo-name.git](https://github.com/your-username/your-repo-name.git)
+   git clone https://github.com/KyawZayYa-c/Bike-Ecomerse-Shop-.git
+   ```
+
+---
+
+## 🚀 Deployment (Render + Vercel)
+
+### Backend on Render
+- Root Directory: `server`
+- Build Command: `npm install`
+- Start Command: `npm start`
+- Environment variables (see `server/.env.example`):
+  - `MONGO_URI` — MongoDB Atlas connection string
+  - `CLIENT_URL` — your Vercel URL, e.g. `https://your-app.vercel.app`
+  - `NODE_ENV=production`
+  - `JWT_SECRET` — any long random string
+  - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+  - `PAYPAL_MODE`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`
+
+### Frontend on Vercel
+- Root Directory: `client`
+- Build Command: `npm run build`
+- Output Directory: `dist`
+- Environment variable: `VITE_API_URL=https://your-backend.onrender.com/api`
+
+`client/vercel.json` already includes the SPA rewrite so page refresh works on every route.

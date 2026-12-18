@@ -19,11 +19,31 @@ mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('Connected to MongoDb'))
     .catch(err => console.log('MongoDB connection error:', err));
 
+const allowedOrigins = [
+    "http://localhost:5173",
+    ...(process.env.CLIENT_URL || "")
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+];
+
 const app = express();
 const PORT = process.env.PORT || 8080;
 
+app.set("trust proxy", 1);
+
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: function (origin, callback) {
+        // Allow server-to-server / curl requests (no Origin header)
+        if (!origin) return callback(null, true);
+        if (
+            allowedOrigins.includes(origin) ||
+            /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)
+        ) {
+            return callback(null, true);
+        }
+        return callback(null, false);
+    },
     methods : ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders : [
         "Content-type",
@@ -50,6 +70,9 @@ app.use('/shop/search', shopSearchRouter);
 app.use('/shop/reviews', shopReviewRouter);
 app.use('/common/feature', commonFeaturesRouter);
 
+app.use("/api/auth", authRouter);
+app.use("/api/admin/products", adminProductsRouter);
+app.use("/api/admin/orders", adminOrderRouter);
 app.use("/api/shop/products", shopProductsRouter);
 app.use("/api/shop/cart", shopCartRouter);
 app.use("/api/shop/address", shopAddressRouter);
